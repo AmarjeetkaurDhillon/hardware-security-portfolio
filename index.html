@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hardware Security Research — Amarjeet Kaur Dhillon</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; line-height: 1.7; }
+    .hero { background: #1a1a2e; color: white; padding: 3rem 2rem; text-align: center; }
+    .hero h1 { font-size: 28px; font-weight: 500; margin-bottom: 8px; }
+    .hero p { font-size: 15px; opacity: 0.7; max-width: 600px; margin: 0 auto 1.5rem; }
+    .hero-badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .hero-badge { font-size: 12px; padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,0.1); border: 0.5px solid rgba(255,255,255,0.2); }
+    .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+    .nav { display: flex; gap: 8px; margin-bottom: 2rem; flex-wrap: wrap; }
+    .nav a { font-size: 13px; padding: 6px 14px; border-radius: 20px; text-decoration: none; border: 0.5px solid #e0e0e0; color: #1a1a1a; background: white; }
+    .nav a:hover { background: #f0f0f0; }
+    .research-card { background: white; border-radius: 12px; border: 0.5px solid #e0e0e0; margin-bottom: 2rem; overflow: hidden; }
+    .card-header { padding: 1.5rem; border-bottom: 0.5px solid #f0f0f0; }
+    .card-meta { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+    .tag-red { background: #fdecea; color: #c0392b; }
+    .tag-blue { background: #e6f1fb; color: #185fa5; }
+    .tag-purple { background: #eeedfe; color: #534ab7; }
+    .tag-amber { background: #faeeda; color: #854f0b; }
+    .tag-teal { background: #e1f5ee; color: #0f6e56; }
+    .card-title { font-size: 20px; font-weight: 500; margin-bottom: 6px; }
+    .card-desc { font-size: 14px; color: #666; }
+    .card-body { padding: 1.5rem; }
+    h3 { font-size: 15px; font-weight: 500; margin: 1.25rem 0 8px; color: #1a1a1a; }
+    h3:first-child { margin-top: 0; }
+    p { font-size: 14px; color: #444; margin-bottom: 10px; }
+    .step-list { list-style: none; }
+    .step-item { display: flex; gap: 12px; padding: 8px 0; font-size: 14px; color: #444; border-bottom: 0.5px solid #f5f5f5; }
+    .step-item:last-child { border-bottom: none; }
+    .step-num { width: 22px; height: 22px; border-radius: 50%; background: #1a1a2e; color: white; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .code-block { background: #1a1a2e; color: #e6edf3; padding: 1rem; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; margin: 10px 0; overflow-x: auto; }
+    .finding { background: #fdecea; border-left: 3px solid #c0392b; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 13px; color: #444; }
+    .defence { background: #e1f5ee; border-left: 3px solid #1d9e75; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 13px; color: #444; }
+    .finding strong, .defence strong { display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .finding strong { color: #c0392b; }
+    .defence strong { color: #0f6e56; }
+    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .tool-item { background: #f8f8f8; border-radius: 6px; padding: 8px 12px; font-size: 13px; border: 0.5px solid #e0e0e0; }
+    .tool-name { font-weight: 500; color: #1a1a1a; }
+    .tool-desc { font-size: 12px; color: #666; margin-top: 2px; }
+    .footer { background: #1a1a2e; color: white; text-align: center; padding: 2rem; margin-top: 2rem; }
+    .footer a { color: rgba(255,255,255,0.7); text-decoration: none; margin: 0 8px; font-size: 13px; }
+    .footer a:hover { color: white; }
+    .footer p { font-size: 13px; opacity: 0.6; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Hardware Security Research</h1>
+  <p>Technical write-ups on NFC cloning, side-channel attacks, and RF replay attacks — offensive research with defensive recommendations</p>
+  <div class="hero-badges">
+    <span class="hero-badge">NFC Security</span>
+    <span class="hero-badge">Side-Channel Analysis</span>
+    <span class="hero-badge">RF Security</span>
+    <span class="hero-badge">Hardware Exploitation</span>
+    <span class="hero-badge">MSc Cyber Security</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="nav">
+    <a href="#nfc">NFC Cloning</a>
+    <a href="#cpa">CPA Side-Channel</a>
+    <a href="#rf">RF Replay Attacks</a>
+  </div>
+
+  <!-- NFC CLONING -->
+  <div class="research-card" id="nfc">
+    <div class="card-header">
+      <div class="card-meta">
+        <span class="tag tag-red">Offensive Research</span>
+        <span class="tag tag-blue">NFC Security</span>
+        <span class="tag tag-amber">Physical Security</span>
+      </div>
+      <div class="card-title">NFC Card Cloning Attack</div>
+      <div class="card-desc">Cloning MIFARE Classic contactless smart cards to demonstrate access control vulnerabilities in physical security systems</div>
+    </div>
+    <div class="card-body">
+      <h3>Background</h3>
+      <p>Near Field Communication (NFC) cards are widely used for physical access control — office entry systems, hotel key cards, public transport cards, and payment systems. MIFARE Classic, one of the most deployed NFC card types, contains well-documented cryptographic weaknesses in its proprietary CRYPTO1 cipher that make it vulnerable to cloning attacks.</p>
+
+      <h3>Tools Used</h3>
+      <div class="tool-grid">
+        <div class="tool-item"><div class="tool-name">Proxmark3</div><div class="tool-desc">NFC/RFID research device for reading and emulating cards</div></div>
+        <div class="tool-item"><div class="tool-name">MIFARE Classic Tool</div><div class="tool-desc">Android app for reading MIFARE card sectors</div></div>
+        <div class="tool-item"><div class="tool-name">Nested Attack Script</div><div class="tool-desc">Exploits CRYPTO1 weakness to recover sector keys</div></div>
+        <div class="tool-item"><div class="tool-name">Blank MIFARE Card</div><div class="tool-desc">Writable card for cloning the target UID and data</div></div>
+      </div>
+
+      <h3>Attack Methodology</h3>
+      <ul class="step-list">
+        <li class="step-item"><span class="step-num">1</span>Place Proxmark3 near target card — read UID and card type within 3cm range</li>
+        <li class="step-item"><span class="step-num">2</span>Execute nested authentication attack to exploit CRYPTO1 timing vulnerability and recover sector keys</li>
+        <li class="step-item"><span class="step-num">3</span>Dump all 16 sectors of card memory using recovered keys — contains access permissions and card data</li>
+        <li class="step-item"><span class="step-num">4</span>Write dumped data to blank writable MIFARE card including UID spoofing</li>
+        <li class="step-item"><span class="step-num">5</span>Present cloned card to access reader — system authenticates clone as legitimate card</li>
+      </ul>
+
+      <div class="code-block">proxmark3> hf mf autopwn
+[+] Nested attack: recovering sector keys...
+[+] Sector 0 key A: FFFFFFFFFFFF
+[+] Sector 1 key A: A0B1C2D3E4F5
+[+] All 16 sectors dumped successfully
+[+] Saving to: card_dump.bin</div>
+
+      <div class="finding"><strong>Finding</strong>MIFARE Classic cards can be fully cloned in under 60 seconds using commodity hardware costing under £300. The CRYPTO1 cipher is broken and provides no meaningful security against a determined attacker with physical proximity.</div>
+
+      <h3>Defensive Recommendations</h3>
+      <div class="defence"><strong>Defence</strong>Migrate to MIFARE DESFire EV2/EV3 or MIFARE Plus which use AES-128 encryption. Implement mutual authentication between card and reader. Add server-side validation — do not rely solely on card data. Deploy anti-cloning measures such as rolling codes or challenge-response protocols.</div>
+    </div>
+  </div>
+
+  <!-- CPA SIDE CHANNEL -->
+  <div class="research-card" id="cpa">
+    <div class="card-header">
+      <div class="card-meta">
+        <span class="tag tag-purple">Side-Channel Analysis</span>
+        <span class="tag tag-blue">Cryptanalysis</span>
+        <span class="tag tag-red">Hardware Security</span>
+      </div>
+      <div class="card-title">Correlation Power Analysis (CPA) Attack</div>
+      <div class="card-desc">Extracting AES-128 secret keys from embedded devices by analysing power consumption during cryptographic operations</div>
+    </div>
+    <div class="card-body">
+      <h3>Background</h3>
+      <p>Side-channel attacks exploit physical information leaked during computation — power consumption, electromagnetic emissions, timing — rather than attacking the mathematical algorithm itself. Correlation Power Analysis (CPA) is a statistical technique that recovers secret cryptographic keys by correlating measured power traces with predicted power models based on the Hamming weight of intermediate cipher values.</p>
+
+      <h3>Tools Used</h3>
+      <div class="tool-grid">
+        <div class="tool-item"><div class="tool-name">ChipWhisperer</div><div class="tool-desc">Open-source power analysis platform for embedded targets</div></div>
+        <div class="tool-item"><div class="tool-name">Target Board (XMEGA)</div><div class="tool-desc">Microcontroller running unprotected AES-128</div></div>
+        <div class="tool-item"><div class="tool-name">Python + NumPy</div><div class="tool-desc">Statistical correlation and trace analysis</div></div>
+        <div class="tool-item"><div class="tool-name">Jupyter Notebook</div><div class="tool-desc">Visualisation of power traces and correlations</div></div>
+      </div>
+
+      <h3>Attack Methodology</h3>
+      <ul class="step-list">
+        <li class="step-item"><span class="step-num">1</span>Capture 1000+ power traces from target device during AES encryption of known plaintexts</li>
+        <li class="step-item"><span class="step-num">2</span>For each key byte hypothesis (0x00–0xFF), compute predicted Hamming weight of SubBytes output</li>
+        <li class="step-item"><span class="step-num">3</span>Calculate Pearson correlation between predicted Hamming weights and measured power traces</li>
+        <li class="step-item"><span class="step-num">4</span>Key byte with highest correlation coefficient is the correct key byte</li>
+        <li class="step-item"><span class="step-num">5</span>Repeat for all 16 key bytes to recover complete AES-128 key</li>
+      </ul>
+
+      <div class="code-block">traces = capture_traces(num_traces=1000)
+correlations = []
+for key_guess in range(256):
+    predicted_hw = [hamming_weight(
+        aes_sbox[plaintext[0] ^ key_guess]
+    ) for plaintext in plaintexts]
+    corr = pearsonr(predicted_hw, traces[:, sample_point])
+    correlations.append(abs(corr[0]))
+recovered_key_byte = np.argmax(correlations)
+# Result: 0x2B — matches actual key byte</div>
+
+      <div class="finding"><strong>Finding</strong>AES-128 key fully recovered in under 5 minutes using 1000 power traces. Unprotected implementations leak sufficient power information through Hamming weight correlation to enable complete key recovery without any mathematical attack on AES itself.</div>
+
+      <h3>Defensive Recommendations</h3>
+      <div class="defence"><strong>Defence</strong>Implement masking countermeasures — randomise intermediate values with random masks to break power correlation. Add random dummy operations to desynchronise traces. Use hardware security modules (HSMs) with built-in side-channel countermeasures. Apply hiding techniques — randomise clock frequency and add noise to power supply.</div>
+    </div>
+  </div>
+
+  <!-- RF REPLAY -->
+  <div class="research-card" id="rf">
+    <div class="card-header">
+      <div class="card-meta">
+        <span class="tag tag-teal">RF Security</span>
+        <span class="tag tag-amber">Wireless Attacks</span>
+        <span class="tag tag-red">Physical Security</span>
+      </div>
+      <div class="card-title">RF Replay Attack</div>
+      <div class="card-desc">Capturing and replaying radio frequency signals to defeat fixed-code wireless security systems including garage doors and legacy key fobs</div>
+    </div>
+    <div class="card-body">
+      <h3>Background</h3>
+      <p>Radio Frequency (RF) replay attacks target wireless systems that transmit fixed authentication codes — the same signal is sent every time the legitimate user activates the device. By capturing this signal and replaying it, an attacker can authenticate to the system without possessing the legitimate device. This affects a significant number of older garage door systems, barrier controllers, and wireless alarm systems operating on 433MHz and 315MHz bands.</p>
+
+      <h3>Tools Used</h3>
+      <div class="tool-grid">
+        <div class="tool-item"><div class="tool-name">HackRF One</div><div class="tool-desc">Software-defined radio for signal capture and transmission</div></div>
+        <div class="tool-item"><div class="tool-name">GNU Radio</div><div class="tool-desc">Signal processing framework for demodulation and analysis</div></div>
+        <div class="tool-item"><div class="tool-name">Universal Radio Hacker</div><div class="tool-desc">RF signal analysis and protocol reverse engineering</div></div>
+        <div class="tool-item"><div class="tool-name">433MHz Antenna</div><div class="tool-desc">Directional antenna for signal capture at range</div></div>
+      </div>
+
+      <h3>Attack Methodology</h3>
+      <ul class="step-list">
+        <li class="step-item"><span class="step-num">1</span>Identify target frequency using spectrum analyser — most garage systems operate at 433.92MHz</li>
+        <li class="step-item"><span class="step-num">2</span>Capture raw IQ samples when legitimate user activates system using HackRF One</li>
+        <li class="step-item"><span class="step-num">3</span>Demodulate captured signal using GNU Radio — identify modulation type (typically OOK/ASK)</li>
+        <li class="step-item"><span class="step-num">4</span>Analyse bit pattern using Universal Radio Hacker — extract fixed authentication code</li>
+        <li class="step-item"><span class="step-num">5</span>Transmit captured signal at same frequency — target system authenticates replay as legitimate</li>
+      </ul>
+
+      <div class="code-block">hackrf_transfer -r capture.bin -f 433920000 -s 2000000
+# Captured 2.3 seconds of IQ samples at 433.92MHz
+# Demodulation: OOK at 1200 baud
+# Extracted code: 10110100 11001010 10101011
+# Fixed code — identical on every transmission
+hackrf_transfer -t capture.bin -f 433920000 -s 2000000
+# Replay successful — garage door opened</div>
+
+      <div class="finding"><strong>Finding</strong>Fixed-code RF systems provide no protection against replay attacks. Signal capture is possible from distances exceeding 50 metres with directional antenna. The attack requires no cryptographic knowledge — simply capture and retransmit.</div>
+
+      <h3>Defensive Recommendations</h3>
+      <div class="defence"><strong>Defence</strong>Replace fixed-code systems with rolling code implementations (KeeLoq, AUT64) where each transmission uses a different code from a synchronised pseudo-random sequence. Implement challenge-response protocols for high-security applications. Consider UHF systems with AES encryption for critical infrastructure. Add signal jamming detection to identify capture attempts.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div>
+    <a href="https://github.com/AmarjeetkaurDhillon">GitHub</a>
+    <a href="https://www.linkedin.com/in/amarjeet-kaur-dhillon-545672214">LinkedIn</a>
+    <a href="mailto:dhillonamarjeetkaur207@gmail.com">Email</a>
+  </div>
+  <p>Amarjeet Kaur Dhillon — MSc Cyber Security, University of Southampton</p>
+</div>
+
+</body>
+</html>
